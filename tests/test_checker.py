@@ -26,6 +26,19 @@ class TestAcceptanceCriteria(unittest.TestCase):
     def test_ac2_120_minutes_allowed(self):
         self.assertTrue(check(duration=120).available)
 
+    def test_ac2_121_minutes_rejected_with_clear_message(self):
+        # Regression test for Issue #2 (feedback improved in Issue #1).
+        r = check(duration=121)
+        self.assertFalse(r.available)
+        self.assertIn("121 minutes", r.message)
+        self.assertIn("maximum is 120 minutes", r.message)
+        self.assertNotEqual("Invalid duration.", r.message)
+
+    def test_ac2_121_minutes_rejected_even_if_slot_free(self):
+        # Free slot, so rejection can only come from the duration rule.
+        r = check(start=datetime(2026, 12, 6, 8, 0), duration=121)
+        self.assertFalse(r.available)
+
     def test_ac3_overlap_unavailable(self):
         r = check(start=datetime(2026, 12, 5, 10, 30), duration=30)
         self.assertFalse(r.available)
